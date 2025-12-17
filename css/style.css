@@ -1,0 +1,329 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: linear-gradient(to bottom, #1a237e, #4a148c);
+    font-family: 'Arial', sans-serif;
+}
+
+#gameContainer {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* UI Elements */
+#ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+#stats {
+    background: rgba(0, 0, 0, 0.85);
+    padding: 15px 20px;
+    border-radius: 12px;
+    color: white;
+    min-width: 220px;
+    backdrop-filter: blur(5px);
+    border: 2px solid rgba(255, 204, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+#stats div {
+    margin: 8px 0;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+}
+
+#stats div span {
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+#timer {
+    background: rgba(0, 0, 0, 0.85);
+    padding: 15px 25px;
+    border-radius: 12px;
+    color: #ffcc00;
+    font-size: 26px;
+    font-weight: bold;
+    backdrop-filter: blur(5px);
+    border: 2px solid rgba(255, 204, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    min-width: 140px;
+    text-align: center;
+}
+
+/* Camera Controls */
+#cameraControls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 15px;
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+    border: 2px solid rgba(255, 204, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+#cameraControls h4 {
+    color: #ffcc00;
+    margin-bottom: 12px;
+    text-align: center;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#cameraControls .camera-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+#cameraControls button {
+    background: rgba(40, 40, 40, 0.9);
+    color: white;
+    border: 1px solid #666;
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: normal;
+    min-width: 90px;
+}
+
+#cameraControls button:hover {
+    background: rgba(60, 60, 60, 0.9);
+    border-color: #ffcc00;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 204, 0, 0.2);
+}
+
+#cameraControls button:active {
+    transform: translateY(0);
+}
+
+#cameraControls button.active {
+    background: rgba(255, 204, 0, 0.2);
+    border-color: #ffcc00;
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+/* Game Screens */
+#gameOver, #levelComplete {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 50px;
+    border-radius: 20px;
+    color: white;
+    text-align: center;
+    display: none;
+    z-index: 1000;
+    border: 3px solid #ffcc00;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    min-width: 400px;
+}
+
+#gameOver h2, #levelComplete h2 {
+    margin-bottom: 25px;
+    font-size: 42px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+#gameOver h2 {
+    color: #ff4444;
+    text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+}
+
+#levelComplete h2 {
+    color: #44ff44;
+    text-shadow: 0 0 10px rgba(68, 255, 68, 0.5);
+}
+
+#gameOver p, #levelComplete p {
+    margin: 15px 0;
+    font-size: 22px;
+    color: #ddd;
+}
+
+#finalTreasure, #finalLevel, #levelTreasure, #nextLevel {
+    color: #ffcc00;
+    font-weight: bold;
+    font-size: 28px;
+}
+
+/* Instructions Screen */
+#instructions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 50px;
+    border-radius: 20px;
+    color: white;
+    text-align: center;
+    z-index: 1000;
+    border: 3px solid #ffcc00;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    max-width: 600px;
+}
+
+#instructions h3 {
+    color: #ffcc00;
+    margin-bottom: 25px;
+    font-size: 36px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+#instructions p {
+    margin: 12px 0;
+    font-size: 18px;
+    color: #ddd;
+    line-height: 1.6;
+}
+
+.controls-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+    text-align: left;
+    padding: 20px;
+    background: rgba(255, 204, 0, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 204, 0, 0.3);
+}
+
+.controls-list div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.controls-list kbd {
+    background: #333;
+    color: #ffcc00;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 16px;
+    border: 1px solid #666;
+}
+
+/* Buttons */
+button {
+    background: linear-gradient(145deg, #ffcc00, #ff9900);
+    color: #000;
+    border: none;
+    padding: 16px 35px;
+    font-size: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 25px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 153, 0, 0.5);
+}
+
+button:hover::after {
+    left: 100%;
+}
+
+button:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 10px rgba(255, 153, 0, 0.3);
+}
+
+/* Game Tips */
+#gameTips {
+    position: absolute;
+    bottom: 80px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #aaa;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    max-width: 300px;
+    border-left: 3px solid #ffcc00;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    #ui {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    
+    #stats, #timer {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    #cameraControls {
+        bottom: 10px;
+        right: 10px;
+        padding: 10px;
+    }
+    
+    #cameraControls .camera-buttons {
+        grid-template-columns: 1fr;
+    }
+    
+    #instructions, #gameOver, #levelComplete {
+        padding: 30px;
+        min-width: auto;
+        margin: 10px;
+    }
+    
+    .controls-list {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏴‍☠️ Treasure Hunter Adventure 🗺️</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+        
+        :root {
+            --gold: #FFD700;
+            --health: #4CAF50;
+            --danger: #FF4444;
+            --powerup: #9C27B0;
+            --timer: #FFCC00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0a0a2a, #000000);
+            font-family: 'Rajdhani', sans-serif;
+            color: white;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* Enhanced UI */
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        
+        #stats {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 250px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        #stats div {
+            margin: 10px 0;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        #stats span {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 20px;
+            font-family: 'Orbitron', monospace;
+        }
+        
+        #health {
+            color: var(--health);
+        }
+        
+        #timer {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px 30px;
+            border-radius: 15px;
+            color: var(--timer);
+            font-size: 28px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 204, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            min-width: 160px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        
+        /* Score Display */
+        #scoreDisplay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            color: var(--gold);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Camera Controls */
+        #cameraControls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 204, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            min-width: 220px;
+        }
+        
+        #cameraControls h4 {
+            color: var(--timer);
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: 'Orbitron', monospace;
+            border-bottom: 2px solid rgba(255, 204, 0, 0.3);
+            padding-bottom: 8px;
+        }
+        
+        .camera-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        #cameraControls button {
+            background: linear-gradient(145deg, #1a1a1a, #333);
+            color: white;
+            border: 1px solid #444;
+            margin: 0;
+            padding: 12px 8px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        
+        #cameraControls button:hover {
+            background: linear-gradient(145deg, #333, #444);
+            border-color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        #cameraControls button.active {
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 204, 0, 0.1));
+            border-color: var(--gold);
+            color: var(--gold);
+            font-weight: 700;
+        }
+        
+        .camera-icon {
+            font-size: 20px;
+        }
+        
+        .switch-btn {
+            grid-column: span 2;
+            background: linear-gradient(145deg, #333, #222) !important;
+            border-color: #666 !important;
+        }
+        
+        /* Game Tips */
+        #gameTips {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #aaa;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            max-width: 300px;
+            border-left: 4px solid var(--gold);
+            backdrop-filter: blur(5px);
+        }
+        
+        #gameTips strong {
+            color: var(--gold);
+        }
+        
+        kbd {
+            background: #222;
+            color: var(--gold);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            border: 1px solid #444;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        /* Instructions Screen */
+        #instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            color: white;
+            text-align: center;
+            z-index: 1000;
+            border: 3px solid var(--gold);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 800px;
+            width: 90%;
+        }
+        
+        #instructions h3 {
+            color: var(--gold);
+            margin-bottom: 30px;
+            font-size: 42px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-family: 'Orbitron', monospace;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+        
+        .controls-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+            text-align: left;
+            padding: 25px;
+            background: rgba(255, 215, 0, 0.05);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .controls-list div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .game-objects {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .object-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .object-icon {
+            font-size: 32px;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        
+        .objective, .difficulty {
+            font-size: 18px;
+            margin: 15px 0;
+            color: #ddd;
+            line-height: 1.6;
+        }
+        
+        .start-btn {
+            background: linear-gradient(145deg, var(--gold), #FF9900);
+            color: #000;
+            border: none;
+            padding: 20px 50px;
+            font-size: 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.6);
+        }
+        
+        .instructions-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 215, 0, 0.3);
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        /* Level Complete Screen */
+        #levelComplete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            border: 3px solid #44ff44;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        #levelComplete h2 {
+            color: #44ff44;
+            margin-bottom: 30px;
+            font-size: 42px;
+            font-family: 'Orbitron', monospace;
+            text-shadow: 0 0 20px rgba(68, 255, 68, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .level-stats {
+            background: rgba(68, 255, 68, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 2px solid rgba(68, 255, 68, 0.2);
+        }
+        
+        .level-stats p {
+            margin: 15px 0;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .loading-next {
+            margin-top: 25px;
+            color: #aaa;
+            font-size: 18px;
+            font-style: italic;
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Game Over Screen */
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            border: 3px solid var(--danger);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        #gameOver h2 {
+            color: var(--danger);
+            margin-bottom: 30px;
+            font-size: 42px;
+            font-family: 'Orbitron', monospace;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+        }
+        
+        .final-stats {
+            background: rgba(255, 68, 68, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 2px solid rgba(255, 68, 68, 0.2);
+        }
+        
+        .final-stats p {
+            margin: 15px 0;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .game-over-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .restart-btn, .menu-btn {
+            padding: 18px 35px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(145deg, var(--gold), #FF9900);
+            color: #000;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(145deg, #444, #333);
+            color: white;
+            border: 1px solid #666;
+        }
+        
+        .restart-btn:hover, .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #ui {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            #stats, #timer {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            #cameraControls {
+                bottom: 10px;
+                right: 10px;
+                padding: 15px;
+                min-width: 180px;
+            }
+            
+            .camera-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .switch-btn {
+                grid-column: 1;
+            }
+            
+            #instructions, #gameOver, #levelComplete {
+                padding: 30px;
+                margin: 10px;
+            }
+            
+            .controls-list, .game-objects {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-over-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Game UI -->
+        <div id="ui">
+            <div id="stats">
+                <div>Treasure: <span id="treasureCount">0</span>/<span id="totalTreasures">5</span></div>
+                <div>Health: <span id="health">100</span>%</div>
+                <div>Level: <span id="level">1</span></div>
+                <div>Coins: <span id="keys">0</span></div>
+            </div>
+            <div id="timer">Time: <span id="time">60</span>s</div>
+        </div>
+        
+        <!-- Score Display -->
+        <div id="scoreDisplay">Score: <span id="score">0</span></div>
+        
+        <!-- Camera Controls -->
+        <div id="cameraControls">
+            <h4>📷 Camera Angles</h4>
+            <div class="camera-buttons">
+                <button onclick="setCameraAngle('follow')" id="camFollow" class="active">
+                    <span class="camera-icon">👤</span> Follow
+                </button>
+                <button onclick="setCameraAngle('top')" id="camTop">
+                    <span class="camera-icon">⬇️</span> Top
+                </button>
+                <button onclick="setCameraAngle('side')" id="camSide">
+                    <span class="camera-icon">↔️</span> Side
+                </button>
+                <button onclick="setCameraAngle('close')" id="camClose">
+                    <span class="camera-icon">🔍</span> Close
+                </button>
+                <button onclick="setCameraAngle('firstPerson')" id="camFirst">
+                    <span class="camera-icon">👁️</span> First Person
+                </button>
+                <button onclick="switchCameraMode()" id="camSwitch" class="switch-btn">
+                    <span class="camera-icon">🔄</span> Switch (C)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Game Tips -->
+        <div id="gameTips">
+            <p><strong>🎯 Tip:</strong> Press <kbd>C</kbd> to switch camera angles quickly!</p>
+            <p><strong>⏸️ Tip:</strong> Press <kbd>P</kbd> to pause the game!</p>
+        </div>
+        
+        <!-- Instructions Screen -->
+        <div id="instructions">
+            <h3>🏴‍☠️ Treasure Hunter Adventure 🗺️</h3>
+            
+            <div class="controls-list">
+                <div><strong>Movement:</strong> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></div>
+                <div><strong>Jump:</strong> <kbd>SPACE</kbd></div>
+                <div><strong>Camera:</strong> <kbd>C</kbd></div>
+                <div><strong>Pause:</strong> <kbd>P</kbd></div>
+            </div>
+            
+            <div class="game-objects">
+                <div class="object-info">
+                    <span class="object-icon" style="color: #FFD700;">◆</span>
+                    <span>Golden Treasures</span>
+                    <small>Collect to progress</small>
+                </div>
+                <div class="object-info">
+                    <span class="object-icon" style="color: #FF4444;">▲</span>
+                    <span>Red Enemies</span>
+                    <small>Avoid contact!</small>
+                </div>
+                <div class="object-info">
+                    <span class="object-icon" style="color: #FF9800;">⭕</span>
+                    <span>Orange Traps</span>
+                    <small>Stay clear!</small>
+                </div>
+                <div class="object-info">
+                    <span class="object-icon" style="color: #9C27B0;">✦</span>
+                    <span>Purple Powerups</span>
+                    <small>Special abilities</small>
+                </div>
+                <div class="object-info">
+                    <span class="object-icon" style="color: #FFD700;">○</span>
+                    <span>Gold Coins</span>
+                    <small>Extra points</small>
+                </div>
+                <div class="object-info">
+                    <span class="object-icon" style="color: #795548;">■</span>
+                    <span>Brown Obstacles</span>
+                    <small>Navigate around</small>
+                </div>
+            </div>
+            
+            <p class="objective">🎯 Complete levels by collecting all treasures before time runs out!</p>
+            <p class="difficulty">📈 Each level gets harder with more enemies, traps, and obstacles!</p>
+            
+            <button onclick="startGame()" class="start-btn">🎮 Start Adventure!</button>
+            
+            <div class="instructions-footer">
+                <p>Press <kbd>C</kbd> anytime to change camera view</p>
+                <p>High Score: <span id="highScore">0</span></p>
+            </div>
+        </div>
+        
+        <!-- Level Complete Screen -->
+        <div id="levelComplete">
+            <h2>🎉 Level Complete! 🏆</h2>
+            <div class="level-stats">
+                <p>Treasure Found: <span id="levelTreasure">0</span>/<span id="levelTotalTreasures">5</span></p>
+                <p>Level Completed: <span id="completedLevel">1</span></p>
+                <p>Next Level: <span id="nextLevel">2</span></p>
+                <p>Bonus Health: <span style="color: #44ff44;">+20%</span></p>
+                <p>Extra Time: <span style="color: #44ff44;">+5 seconds</span></p>
+            </div>
+            <p class="loading-next">Loading next level...</p>
+        </div>
+        
+        <!-- Game Over Screen -->
+        <div id="gameOver">
+            <h2>💀 Game Over! ⏳</h2>
+            <div class="final-stats">
+                <p>Final Treasure: <span id="finalTreasure">0</span>/<span id="finalTotalTreasures">5</span></p>
+                <p>Level Reached: <span id="finalLevel">1</span></p>
+                <p>Time Survived: <span id="finalTime">60</span> seconds</p>
+                <p>Final Score: <span id="finalScore" style="color: #FFD700;">0</span></p>
+            </div>
+            <div class="game-over-actions">
+                <button onclick="restartGame()" class="restart-btn">🔄 Play Again</button>
+                <button onclick="showInstructions()" class="menu-btn">📋 Back to Menu</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="js/game.js"></script>
+    <script>
+        // Load high score
+        document.addEventListener('DOMContentLoaded', () => {
+            const highScore = localStorage.getItem('treasureHunterHighScore') || 0;
+            document.getElementById('highScore').textContent = highScore;
+        });
+    </script>
+</body>
+</html>
